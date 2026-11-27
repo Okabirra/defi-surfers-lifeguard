@@ -189,6 +189,9 @@ const STEPS: Step[] = [
           <li><b>A minha carteira</b> — vê o teu SOL e contas de token; revoga permissões antigas e fecha contas vazias para recuperar o SOL da renda.</li>
           <li><b>Falar com um programa</b> — indicas o endereço do programa, a Lifeguard procura o <b>IDL</b> (o manual de instruções) na blockchain ou colas tu o JSON, escolhes <code>withdraw</code>/<code>claim</code>… e preenches. As contas obrigatórias são sugeridas automaticamente.</li>
         </ul>
+        <Callout kind="info" title="Para ver os teus tokens precisas de um RPC gratuito">
+          1) Cria conta grátis em <a href="https://www.helius.dev" target="_blank" rel="noopener noreferrer">helius.dev</a>. 2) Copia o endereço <b>RPC Mainnet</b>. 3) Cola-o em <b>RPC personalizado</b> no separador Solana e grava. Sem isto, os servidores públicos bloqueiam a leitura de tokens.
+        </Callout>
         <Callout kind="warn">O motor Solana é novo e ainda não foi testado com fundos reais. Treina na <b>Devnet</b> e começa por valores pequenos.</Callout>
       </>
     ),

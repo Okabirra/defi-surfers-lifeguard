@@ -41,6 +41,7 @@ export function Solana() {
   const { settings, updateSettings, toast } = useApp();
   const sol = useSol();
   const { cluster, rpcUrls, address, wallets, session } = sol;
+  const needsRpc = cluster.id === 'mainnet-beta' && !sol.customRpcOk;
 
   // ---- Ligação / estado da rede
   const [health, setHealth] = useState<Awaited<ReturnType<typeof checkHealth>>>();
@@ -62,13 +63,19 @@ export function Solana() {
   const refresh = useCallback(async () => {
     if (!address) { setBalance(undefined); setTokens(undefined); return; }
     setLoadErr(undefined);
+    // Na Mainnet sem RPC próprio, as chamadas de tokens falham sempre (RPCs públicos bloqueiam-nas): não as fazemos.
+    if (needsRpc) {
+      setTokens(undefined);
+      try { setBalance(await getBalance(rpcUrls, address)); } catch { /* o saldo é opcional aqui */ }
+      return;
+    }
     const [b, t] = await Promise.allSettled([getBalance(rpcUrls, address), getTokenAccounts(rpcUrls, address)]);
     if (b.status === 'fulfilled') setBalance(b.value);
     if (t.status === 'fulfilled') setTokens(t.value);
     else { setTokens([]); }
     const failed = b.status === 'rejected' ? b.reason : t.status === 'rejected' ? t.reason : undefined;
     if (failed) setLoadErr(failed instanceof Error ? failed.message : String(failed));
-  }, [address, rpcUrls]);
+  }, [address, rpcUrls, needsRpc]);
   useEffect(() => { void refresh(); }, [refresh]);
 
   const tokenPlan = (t: TokenAccountInfo, kind: 'revoke' | 'close'): SolPlan => ({
@@ -189,6 +196,19 @@ export function Solana() {
         </Callout>
       </Card>
 
+      {needsRpc && (
+        <Card title="🔑 Para ver os teus tokens, precisas de um RPC gratuito">
+          <Callout kind="info" title="Demora 2 minutos e é grátis">
+            Os servidores públicos da Solana bloqueiam a leitura de tokens a sites como este. Um RPC próprio resolve — nunca pede chaves da carteira.
+            <ol>
+              <li>Cria uma conta gratuita em <a href="https://www.helius.dev" target="_blank" rel="noopener noreferrer">helius.dev</a>.</li>
+              <li>No painel, copia o teu endereço <b>RPC Mainnet</b> (começa por <code>https://</code>).</li>
+              <li>Cola-o abaixo em <b>RPC personalizado</b> (passo 1) e grava.</li>
+            </ol>
+          </Callout>
+        </Card>
+      )}
+
       <Card step={1} title={t('Ligação')} info="Escolhe a rede e liga a tua carteira Solana (Phantom, Backpack, Solflare…). A rede da carteira tem de ser a mesma.">
         <div className="grid-2">
           <Field label="Rede" info="Mainnet é a rede real. Devnet é só para testes.">
@@ -232,9 +252,10 @@ export function Solana() {
       <Card step={2} title={t('A minha carteira')} info="Mostra o teu SOL e as tuas contas de token. Aqui podes revogar permissões antigas (delegações) e fechar contas vazias para recuperar o SOL da renda."
         actions={address && <button className="btn btn-ghost btn-xs" onClick={() => void refresh()}>{t('↻ atualizar')}</button>}>
         {!address && <p className="muted">Liga a carteira para ver o saldo e as contas de token.</p>}
+        {needsRpc && address && <Callout kind="warn" title="Falta o RPC gratuito">Para listar os teus tokens precisas de um RPC personalizado (ver o cartão no topo). O saldo de SOL já aparece abaixo.</Callout>}
         {loadErr && <Callout kind="danger" title="Erro ao ler a carteira">{loadErr}</Callout>}
         {address && balance !== undefined && <p><b>{formatUnits(balance, 9)} SOL</b></p>}
-        {address && tokens === undefined && !loadErr && <p><Spinner /> A ler contas de token…</p>}
+        {address && tokens === undefined && !loadErr && !needsRpc && <p><Spinner /> A ler contas de token…</p>}
         {tokens && tokens.length === 0 && !loadErr && <p className="muted">Sem contas de token.</p>}
         {tokens && tokens.length > 0 && (
           <table className="table">
@@ -265,7 +286,7 @@ export function Solana() {
         )}
       </Card>
 
-      <SolRecipes address={address} cluster={cluster} rpcUrls={rpcUrls} tokens={tokens} onPlan={setPlan} done={doneKeys} />
+      <SolRecipes needsRpc={needsRpc} address={address} cluster={cluster} rpcUrls={rpcUrls} tokens={tokens} onPlan={setPlan} done={doneKeys} />
 
       <Card step={4} title={t('Falar com um programa (Anchor)')} info="Para quando o site de um protocolo está em baixo: indicas o endereço do programa, a Lifeguard lê as instruções disponíveis (IDL), tu escolhes a de levantamento e preenches. A maioria dos programas Solana usa Anchor.">
         <Field label="Endereço do programa" info="O 'Program ID' do protocolo. Copia-o sempre de uma fonte oficial (documentação, GitHub ou o site do protocolo). Um endereço errado pode ser um programa malicioso."

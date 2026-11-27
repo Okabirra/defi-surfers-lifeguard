@@ -12,6 +12,7 @@ import { Badge, Callout, Card, Spinner } from './ui';
 
 interface Props {
   address?: string;
+  needsRpc?: boolean;
   cluster: SolCluster;
   rpcUrls: string[];
   tokens?: TokenAccountInfo[];
@@ -20,7 +21,7 @@ interface Props {
   done: Set<string>;
 }
 
-export function SolRecipes({ address, cluster, rpcUrls, tokens, onPlan, done }: Props) {
+export function SolRecipes({ needsRpc, address, cluster, rpcUrls, tokens, onPlan, done }: Props) {
   const t = useT();
   const [stakes, setStakes] = useState<StakeInfo[]>();
   const [epoch, setEpoch] = useState(0);
@@ -31,7 +32,7 @@ export function SolRecipes({ address, cluster, rpcUrls, tokens, onPlan, done }: 
   const cleanupPlans = address && tokens ? planTokenCleanup(address, tokens, cluster, rpcUrls) : [];
 
   const loadStakes = async () => {
-    if (!address) return;
+    if (!address || needsRpc) return;
     setBusy(true); setErr(undefined); setStakes(undefined);
     try {
       const [{ epoch: ep }, list] = await Promise.all([
@@ -57,7 +58,8 @@ export function SolRecipes({ address, cluster, rpcUrls, tokens, onPlan, done }: 
         <>
           <h3>{t('🧹 Limpar contas de token')}</h3>
           <p className="muted small">Revoga permissões que deixaste a outras contas e fecha contas de token vazias para recuperares a renda (~0,002 SOL por conta). Contas com saldo, congeladas e wSOL não são tocadas.</p>
-          {!tokens && <p><Spinner /> A ler contas…</p>}
+          {needsRpc && <p className="muted">Precisas de um RPC gratuito para esta função (ver o cartão no topo).</p>}
+          {!tokens && !needsRpc && <p><Spinner /> A ler contas…</p>}
           {cleanup && cleanupPlans.length === 0 && <Callout kind="ok" title={t('Tudo limpo')}>Não há delegações a revogar nem contas vazias para fechar.</Callout>}
           {cleanup && cleanupPlans.length > 0 && (
             <>
