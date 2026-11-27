@@ -1,0 +1,32 @@
+{
+  "name": "defi-surfers-lifeguard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DeFi Surfers Lifeguard \u2014 ferramenta local para recuperar ativos diretamente dos smart contracts quando o frontend de um protocolo falha.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "start": "vite preview --port 4173 --strictPort --open",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@noble/curves": "1.9.1",
+    "@noble/hashes": "1.8.0",
+    "@scure/base": "1.2.6",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "viem": "2.58.8"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.8"
+  }
+}
