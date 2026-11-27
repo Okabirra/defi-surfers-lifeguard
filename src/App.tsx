@@ -60,7 +60,7 @@ export function App() {
 
       <footer className="foot">
         <span>{t('🔒 100% local · sem servidores · nunca pedimos a seed phrase ou chave privada')}</span>
-        <span>DeFi Surfers Lifeguard v0.2 · EVM + Solana</span>
+        <span>DeFi Surfers Lifeguard v0.2 · EVM + Solana · build {__BUILD__}</span>
       </footer>
 
       <div className="toasts" aria-live="polite">

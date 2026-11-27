@@ -36,6 +36,7 @@ const cspPlugin = (): Plugin => ({
 
 export default defineConfig({
   base: './',
+  define: { __BUILD__: JSON.stringify(((globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.GITHUB_SHA ?? 'local').slice(0, 7)) },
   plugins: [react(), cspPlugin()],
   build: {
     target: 'es2022',
